@@ -1,0 +1,8 @@
+# Copy to %UserProfile%\.wslconfig, then run: wsl --shutdown
+[general]
+# Never stop a distribution because it is idle.
+instanceIdleTimeout=-1
+
+[wsl2]
+# The Linux GUI part crashes in a loop when WSL starts without a sign-in (WSL 3.0.5).
+guiApplications=false
