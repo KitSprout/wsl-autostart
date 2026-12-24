@@ -2,34 +2,23 @@
 
 **English** | [繁體中文](README.zh-TW.md)
 
-WSL starts with Windows, before anyone signs in, and stays up. If something closes it, it is back within 15 minutes. Nothing to download, no password stored.
+WSL starts with Windows, before anyone signs in, and stays up. If something closes it, it is back within 15 minutes. One line to set up, no password stored.
 
 ## Set up
 
-You need Windows 11, WSL 2.5.7 or later (`wsl --version`) and an administrator account. Read [Before you install](#before-you-install) first.
+You need Windows 11, WSL 2.5.7 or later (`wsl --version`) and an administrator account. Read [Before you install](#before-you-install) first, and save your work in WSL: this restarts it.
 
-**1.** Save your work in WSL: this restarts it. Open PowerShell **as administrator** and paste:
+**1.** Paste in PowerShell or Terminal, and allow the administrator prompt:
 
 ```powershell
-$f = "$env:USERPROFILE\.wslconfig"
-if (!(Test-Path $f)) { New-Item $f | Out-Null }
-if (Select-String 'instanceIdleTimeout|guiApplications' $f -Quiet) {
-    Write-Warning "$f must contain: [general] instanceIdleTimeout=-1 and [wsl2] guiApplications=false"
-} else {
-    Add-Content $f "`n[general]`ninstanceIdleTimeout=-1`n`n[wsl2]`nguiApplications=false"
-}
-$a = New-ScheduledTaskAction -Execute 'C:\Program Files\WSL\wsl.exe' -Argument '--exec /bin/true'
-$t = (New-ScheduledTaskTrigger -AtStartup),
-     (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 15))
-$p = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U
-Register-ScheduledTask 'WSL keep running' -Action $a -Trigger $t -Principal $p -Force
-wsl --shutdown
-Start-ScheduledTask 'WSL keep running'
+irm https://raw.githubusercontent.com/KitSprout/wsl-autostart/main/install.ps1 | iex
 ```
+
+It ends with a green `Done`. [install.ps1](install.ps1) keeps your other `.wslconfig` settings (the old file becomes `.wslconfig.bak`), sets up the task, lets services of your Linux user start without a sign-in, and tests the task. Running it again is safe.
 
 **2.** Restart Windows and do not sign in. After a few minutes, reach a service in WSL from another device.
 
-That is all. It starts your default distribution, the one marked `*` in `wsl -l -v`; `wsl --set-default NAME` changes it. If services of your Linux user must run too, once in WSL: `sudo loginctl enable-linger $USER`
+That is all. It starts your default distribution, the one marked `*` in `wsl -l -v`; `wsl --set-default NAME` changes it.
 
 ## Use
 
@@ -46,7 +35,7 @@ That is all. It starts your default distribution, the one marked `*` in `wsl -l 
 | --- | --- |
 | `instanceIdleTimeout=-1`: WSL never stops for being idle | it stops about 15 seconds after the last use, services included |
 | `guiApplications=false`: no Linux windows | started without a sign-in, their display part [crashes about every 100 seconds](https://github.com/microsoft/WSL/issues/41110) |
-| a scheduled task, at startup and every 15 minutes, runs `/bin/true` in WSL | nothing starts until you open WSL yourself |
+| a scheduled task, at startup and every 15 minutes, on battery too, runs `/bin/true` in WSL | nothing starts until you open WSL yourself |
 
 The task's S4U logon type runs it as you, without you being signed in and without a stored password.
 
@@ -58,4 +47,4 @@ The task's S4U logon type runs it as you, without you being signed in and withou
 
 ## Tested
 
-2026-12-24, Windows 11 (build 26300), WSL 3.0.5, Ubuntu: WSL started 21 seconds after Windows, and a phone reached it before anyone signed in. That run named the distribution (`-d Ubuntu`) and wrote `.wslconfig` in a separate step; the rest was the same.
+2026-12-24, Windows 11 (build 26300), WSL 3.0.5, Ubuntu: WSL started 21 seconds after Windows, and a phone reached it before anyone signed in. That run was set up by hand, with the same settings and task apart from `-d Ubuntu` and the battery and time limits. `install.ps1` was tested in Windows PowerShell 5.1 with its changes to Windows simulated; it has not yet done a real installation.
