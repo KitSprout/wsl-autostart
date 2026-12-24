@@ -12,7 +12,8 @@
 
 ```powershell
 $f = "$env:USERPROFILE\.wslconfig"
-if (Select-String 'instanceIdleTimeout|guiApplications' $f -Quiet -ErrorAction SilentlyContinue) {
+if (!(Test-Path $f)) { New-Item $f | Out-Null }
+if (Select-String 'instanceIdleTimeout|guiApplications' $f -Quiet) {
     Write-Warning "$f must contain: [general] instanceIdleTimeout=-1 and [wsl2] guiApplications=false"
 } else {
     Add-Content $f "`n[general]`ninstanceIdleTimeout=-1`n`n[wsl2]`nguiApplications=false"
